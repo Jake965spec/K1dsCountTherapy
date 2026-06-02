@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K1ds Count Therapy — Daily Planner</title>
+
+<!-- ===== BAKED DATA (rewritten on Save File) ===== -->
+<script id="appData" type="application/json">{"empty":true}</script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --ink:#16313A;
+  --ink-soft:#4A626B;
+  --teal:#14857C;
+  --teal-dark:#0E635C;
+  --teal-soft:#E6F2F0;
+  --teal-line:#CBE3DF;
+  --coral:#EF7F4A;
+  --coral-dark:#D9692F;
+  --coral-soft:#FCEBE0;
+  --amber:#E0A52E;
+  --amber-soft:#FBF2DA;
+  --green:#3FA372;
+  --green-soft:#E2F1E9;
+  --paper:#FBF8F3;
+  --card:#FFFFFF;
+  --line:#EBE4D9;
+  --line-strong:#DED5C6;
+  --shadow:0 1px 2px rgba(22,49,58,.05), 0 6px 18px rgba(22,49,58,.06);
+  --shadow-lg:0 8px 30px rgba(22,49,58,.12);
+  --radius:14px;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:
+    radial-gradient(1200px 500px at 50% -200px, rgba(20,133,124,.07), transparent 60%),
+    var(--paper);
+  color:var(--ink);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+h1,h2,h3,.font-head{font-family:'Montserrat',sans-serif;}
+
+.wrap{max-width:960px;margin:0 auto;padding:22px 20px 80px;}
+
+/* ---------- Header ---------- */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  flex-wrap:wrap;margin-bottom:18px;
+}
+.brand{display:flex;align-items:center;gap:13px;}
+.brand-mark{
+  width:46px;height:46px;border-radius:13px;flex:0 0 auto;
+  background:linear-gradient(150deg,var(--teal),var(--teal-dark));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 5px 14px rgba(20,133,124,.32);position:relative;
+}
+.brand-mark span{font-family:'Montserrat';font-weight:800;color:#fff;font-size:19px;letter-spacing:-.5px;}
+.brand-mark::after{
+  content:"";position:absolute;right:-4px;top:-4px;width:15px;height:15px;border-radius:50%;
+  background:var(--coral);border:3px solid var(--paper);
+}
+.brand-text h1{font-size:18px;margin:0;font-weight:800;letter-spacing:-.3px;}
+.brand-text p{margin:1px 0 0;font-size:12px;color:var(--ink-soft);font-weight:500;
+  text-transform:uppercase;letter-spacing:1.4px;}
+
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;}
+.btn{
+  font-family:'Inter';font-size:13px;font-weight:600;cursor:pointer;
+  border:1px solid var(--line-strong);background:var(--card);color:var(--ink);
+  padding:9px 14px;border-radius:10px;display:inline-flex;align-items:center;gap:7px;
+  transition:.15s;white-space:nowrap;
+}
+.btn:hover{border-color:var(--teal);color:var(--teal-dark);transform:translateY(-1px);}
+.btn:active{transform:translateY(0);}
+.btn-primary{background:var(--teal);border-color:var(--teal);color:#fff;}
+.btn-primary:hover{background:var(--teal-dark);color:#fff;}
+.btn-warn{color:var(--coral-dark);border-color:#EBC7B0;}
+.btn-warn:hover{background:var(--coral-soft);border-color:var(--coral);color:var(--coral-dark);}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--ink-soft);}
+.btn-ghost:hover{background:var(--teal-soft);color:var(--teal-dark);}
+.btn.big{padding:12px 20px;font-size:14px;border-radius:11px;}
+
+/* ---------- Site nav (ported from template, light KCT) ---------- */
+.sitenav{margin-bottom:6px;}
+.sn-inner{display:flex;align-items:center;gap:16px;padding:8px 2px;flex-wrap:wrap;}
+.sn-links{display:flex;gap:6px;margin-left:6px;flex:1;flex-wrap:wrap;}
+.sn-links button{font-family:'Montserrat';font-weight:700;font-size:13.5px;color:var(--ink-soft);
+  background:transparent;border:none;cursor:pointer;padding:9px 14px;border-radius:10px;transition:.15s;
+  display:inline-flex;align-items:center;gap:7px;}
+.sn-links button:hover{color:var(--teal-dark);background:var(--teal-soft);}
+.sn-links button.active{color:var(--ink);background:#fff;box-shadow:var(--shadow);}
+.sn-links .pill{background:var(--coral);color:#fff;font-family:'Inter';font-size:11px;font-weight:700;
+  border-radius:20px;padding:1px 7px;min-width:18px;text-align:center;}
+.sn-links button.active .pill{background:var(--coral);}
+.sn-actions{margin-left:auto;}
+
+/* ---------- Hero (blurred gradient blobs, balanced headline) ---------- */
+.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;
+  border:1px solid var(--line);background:linear-gradient(180deg,#FFFFFF,var(--paper));
+  padding:44px 28px 38px;margin:8px 0 18px;box-shadow:var(--shadow);}
+.blob{position:absolute;z-index:-1;filter:blur(64px);pointer-events:none;
+  clip-path:polygon(74.1% 44.1%,100% 61.6%,97.5% 26.9%,85.5% .1%,80.7% 2%,72.5% 32.5%,60.2% 62.4%,52.4% 68.1%,47.5% 58.3%,45.2% 34.5%,27.5% 76.7%,.1% 64.9%,17.9% 100%,27.6% 76.8%,76.1% 97.7%,74.1% 44.1%);
+  background:linear-gradient(to top right,var(--teal),var(--coral));}
+.blob-a{width:520px;height:320px;top:-130px;right:-90px;opacity:.26;transform:rotate(22deg);}
+.blob-b{width:440px;height:300px;bottom:-150px;left:-70px;opacity:.20;}
+.hero-inner{text-align:center;max-width:640px;margin:0 auto;}
+.badge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--teal-line);
+  border-radius:30px;padding:6px 14px;font-size:13px;color:var(--ink-soft);box-shadow:var(--shadow);
+  margin-bottom:20px;max-width:100%;}
+.badge span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.badge a{color:var(--teal-dark);font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap;}
+.badge a:hover{text-decoration:underline;}
+.hero-h1{font-family:'Montserrat';font-weight:800;letter-spacing:-1px;line-height:1.04;
+  font-size:clamp(30px,5vw,46px);margin:0 0 15px;color:var(--ink);}
+.hero-h1 .accent{color:var(--teal);}
+.hero-sub{font-size:clamp(15px,2.2vw,18px);color:var(--ink-soft);margin:0 auto 24px;max-width:520px;line-height:1.55;}
+.hero-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+
+@media (max-width:560px){
+  .sn-actions{margin-left:0;width:100%;}
+  .sn-actions .btn{width:100%;justify-content:center;}
+  .hero{padding:34px 18px 30px;}
+}
+
+/* ---------- Friday banner ---------- */
+.friday{
+  display:flex;align-items:center;gap:12px;background:var(--coral-soft);
+  border:1px solid #EFCDB4;border-left:5px solid var(--coral);
+  padding:13px 16px;border-radius:12px;margin-bottom:16px;font-size:14px;font-weight:500;
+  color:#8A4A22;animation:slidedown .4s ease;
+}
+.friday b{color:var(--coral-dark);}
+.friday .btn{margin-left:auto;}
+@keyframes slidedown{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:none;}}
+
+/* ---------- Primary nav ---------- */
+.mainnav{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);
+  padding:6px;border-radius:14px;box-shadow:var(--shadow);margin-bottom:16px;}
+.mainnav button{
+  flex:1;font-family:'Montserrat';font-weight:700;font-size:13.5px;letter-spacing:.2px;
+  border:none;background:transparent;color:var(--ink-soft);cursor:pointer;
+  padding:11px 8px;border-radius:9px;transition:.15s;display:flex;align-items:center;
+  justify-content:center;gap:7px;
+}
+.mainnav button .pill{background:var(--coral);color:#fff;font-family:'Inter';font-size:11px;
+  font-weight:700;border-radius:20px;padding:1px 7px;min-width:18px;}
+.mainnav button:hover{color:var(--teal-dark);background:var(--teal-soft);}
+.mainnav button.active{background:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(20,133,124,.28);}
+.mainnav button.active .pill{background:rgba(255,255,255,.25);}
+
+/* ---------- Week segmented ---------- */
+.weekrow{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  flex-wrap:wrap;margin-bottom:14px;}
+.seg{display:inline-flex;background:var(--teal-soft);border-radius:11px;padding:4px;gap:4px;}
+.seg button{border:none;background:transparent;font-family:'Inter';font-weight:600;font-size:13px;
+  color:var(--teal-dark);padding:8px 16px;border-radius:8px;cursor:pointer;transition:.15s;}
+.seg button.active{background:var(--card);color:var(--ink);box-shadow:var(--shadow);}
+.weeklabel{font-size:13px;color:var(--ink-soft);font-weight:500;}
+.weeklabel b{color:var(--ink);font-weight:700;}
+.viewtoggle{display:flex;gap:4px;}
+
+/* ---------- Day tabs ---------- */
+.daytabs{display:flex;gap:7px;margin-bottom:18px;}
+.daytab{
+  flex:1;position:relative;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:12px 6px 13px;cursor:pointer;text-align:center;transition:.15s;
+}
+.daytab:hover{border-color:var(--teal-line);transform:translateY(-1px);}
+.daytab.active{background:var(--ink);border-color:var(--ink);box-shadow:var(--shadow-lg);}
+.daytab.active .dname,.daytab.active .dnum{color:#fff;}
+.daytab.today:not(.active){border-color:var(--coral);box-shadow:0 0 0 1px var(--coral) inset;}
+.dname{font-family:'Montserrat';font-weight:700;font-size:13px;color:var(--ink);display:block;}
+.dnum{font-size:11px;color:var(--ink-soft);display:block;margin-top:2px;font-weight:500;}
+.daytab .dot{position:absolute;top:7px;right:9px;width:8px;height:8px;border-radius:50%;
+  background:var(--coral);box-shadow:0 0 0 2px var(--card);}
+.daytab.active .dot{box-shadow:0 0 0 2px var(--ink);}
+.todaytag{font-size:9px;font-weight:700;color:var(--coral-dark);letter-spacing:.5px;
+  text-transform:uppercase;display:block;margin-top:3px;}
+.daytab.active .todaytag{color:#FFD9C2;}
+
+/* ---------- Section cards ---------- */
+.sections{display:grid;grid-template-columns:1fr;gap:14px;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;}
+.card-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);}
+.card-head .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;
+  justify-content:center;font-size:15px;flex:0 0 auto;}
+.card-head h3{font-size:14.5px;margin:0;font-weight:700;letter-spacing:.2px;}
+.card-head .sub{font-size:12px;color:var(--ink-soft);font-weight:500;}
+.cap{margin-left:auto;font-family:'Inter';font-weight:700;font-size:12px;padding:4px 11px;
+  border-radius:20px;background:var(--teal-soft);color:var(--teal-dark);}
+.cap.full{background:var(--coral-soft);color:var(--coral-dark);}
+
+.ic.must{background:var(--teal-soft);}
+.ic.wait{background:var(--amber-soft);}
+.ic.done{background:var(--green-soft);}
+
+.card-body{padding:8px 12px 12px;}
+.addrow{display:flex;gap:8px;padding:6px 4px 10px;}
+.addrow input{flex:1;border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px;
+  font-family:'Inter';font-size:14px;color:var(--ink);background:#FCFAF6;outline:none;transition:.15s;}
+.addrow input:focus{border-color:var(--teal);background:#fff;box-shadow:0 0 0 3px var(--teal-soft);}
+.addrow input:disabled{background:#F2EEE7;color:var(--ink-soft);cursor:not-allowed;}
+.addrow .add{flex:0 0 auto;width:42px;border-radius:10px;font-size:20px;padding:0;justify-content:center;}
+
+.capmsg{font-size:12.5px;color:var(--coral-dark);background:var(--coral-soft);
+  border-radius:9px;padding:8px 12px;margin:0 4px 8px;font-weight:500;}
+
+/* ---------- Task rows ---------- */
+.task{display:flex;align-items:center;gap:11px;padding:10px 10px;border-radius:11px;
+  transition:.12s;border:1px solid transparent;}
+.task:hover{background:#FAF7F1;border-color:var(--line);}
+.task+.task{margin-top:2px;}
+.check{flex:0 0 auto;width:22px;height:22px;border-radius:7px;border:2px solid var(--line-strong);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;background:#fff;}
+.check:hover{border-color:var(--teal);}
+.check.on{background:var(--green);border-color:var(--green);color:#fff;}
+.task .txt{flex:1;font-size:14px;color:var(--ink);word-break:break-word;line-height:1.4;}
+.task.is-done .txt{text-decoration:line-through;color:var(--ink-soft);}
+.task .when{font-size:11px;color:var(--ink-soft);flex:0 0 auto;font-weight:500;}
+.rowbtn{flex:0 0 auto;width:30px;height:30px;border-radius:8px;border:none;background:transparent;
+  cursor:pointer;font-size:15px;color:var(--ink-soft);display:flex;align-items:center;
+  justify-content:center;transition:.13s;}
+.rowbtn:hover{background:var(--teal-soft);color:var(--teal-dark);}
+.rowbtn.del:hover{background:var(--coral-soft);color:var(--coral-dark);}
+
+.empty{text-align:center;color:var(--ink-soft);font-size:13px;padding:14px 8px;font-style:italic;opacity:.8;}
+
+.sectionfoot{display:flex;gap:8px;padding:8px 6px 4px;flex-wrap:wrap;}
+
+/* ---------- Weekly board ---------- */
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+.bcol{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  box-shadow:var(--shadow);overflow:hidden;min-height:120px;}
+.bcol.today{border-color:var(--coral);}
+.bcol h4{font-family:'Montserrat';font-size:12.5px;margin:0;padding:10px 11px;font-weight:700;
+  background:var(--ink);color:#fff;display:flex;justify-content:space-between;align-items:center;}
+.bcol.today h4{background:var(--coral-dark);}
+.bcol h4 small{font-weight:500;font-size:10px;opacity:.8;font-family:'Inter';}
+.bcol .bg{padding:8px 9px;}
+.bsec{margin-bottom:8px;}
+.bsec .lbl{font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;
+  color:var(--ink-soft);margin-bottom:3px;}
+.bitem{font-size:11.5px;color:var(--ink);padding:3px 0;border-bottom:1px dashed var(--line);line-height:1.3;}
+.bitem.done{text-decoration:line-through;color:var(--ink-soft);}
+.bitem:last-child{border-bottom:none;}
+.bnone{font-size:11px;color:#B9B0A2;font-style:italic;}
+
+/* ---------- Brain dump ---------- */
+.bd-add{display:flex;gap:8px;margin-bottom:14px;}
+.bd-add textarea{flex:1;border:1px solid var(--line-strong);border-radius:11px;padding:12px 14px;
+  font-family:'Inter';font-size:14.5px;color:var(--ink);background:#FCFAF6;outline:none;resize:vertical;
+  min-height:54px;transition:.15s;line-height:1.45;}
+.bd-add textarea:focus{border-color:var(--teal);background:#fff;box-shadow:0 0 0 3px var(--teal-soft);}
+.bd-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px;
+  margin-bottom:10px;box-shadow:var(--shadow);}
+.bd-top{display:flex;gap:12px;align-items:flex-start;}
+.bd-top .t{flex:1;font-size:14.5px;color:var(--ink);white-space:pre-wrap;word-break:break-word;line-height:1.5;}
+.bd-actions{display:flex;gap:6px;flex:0 0 auto;}
+.routebox{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);
+  gap:8px;flex-wrap:wrap;align-items:center;}
+.routebox.open{display:flex;}
+.routebox select{font-family:'Inter';font-size:13px;border:1px solid var(--line-strong);
+  border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink);outline:none;cursor:pointer;}
+.routebox select:focus{border-color:var(--teal);}
+.routebox .lab{font-size:12px;color:var(--ink-soft);font-weight:600;}
+
+/* ---------- Scheduled ---------- */
+.sched-form{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:18px;box-shadow:var(--shadow);margin-bottom:18px;}
+.sched-form h3{margin:0 0 14px;font-size:15px;}
+.sched-grid{display:grid;grid-template-columns:1fr 150px 150px auto;gap:10px;align-items:end;}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-soft);}
+.field input,.field select{border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px;
+  font-family:'Inter';font-size:14px;color:var(--ink);background:#FCFAF6;outline:none;transition:.15s;}
+.field input:focus,.field select:focus{border-color:var(--teal);background:#fff;box-shadow:0 0 0 3px var(--teal-soft);}
+.sched-item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+  border-radius:11px;padding:12px 15px;margin-bottom:8px;box-shadow:var(--shadow);}
+.sched-date{flex:0 0 auto;text-align:center;background:var(--teal-soft);border-radius:9px;
+  padding:6px 10px;min-width:58px;}
+.sched-date .m{font-size:10px;font-weight:700;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.5px;}
+.sched-date .d{font-family:'Montserrat';font-weight:800;font-size:18px;color:var(--ink);line-height:1;}
+.sched-item.due .sched-date{background:var(--coral-soft);}
+.sched-item.due .sched-date .m{color:var(--coral-dark);}
+.sched-meta{flex:1;}
+.sched-meta .st{font-size:14px;color:var(--ink);font-weight:500;}
+.sched-meta .sm{font-size:11.5px;color:var(--ink-soft);margin-top:2px;}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;
+  letter-spacing:.3px;text-transform:uppercase;}
+.tag.must{background:var(--teal-soft);color:var(--teal-dark);}
+.tag.wait{background:var(--amber-soft);color:#8A6510;}
+
+/* ---------- Upcoming strip ---------- */
+.upcoming{background:linear-gradient(120deg,var(--teal-soft),#EFF7F5);border:1px solid var(--teal-line);
+  border-radius:13px;padding:13px 16px;margin-bottom:16px;}
+.upcoming .uh{display:flex;align-items:center;gap:8px;font-family:'Montserrat';font-weight:700;
+  font-size:12.5px;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.6px;margin-bottom:9px;}
+.uchips{display:flex;gap:8px;flex-wrap:wrap;}
+.uchip{background:#fff;border:1px solid var(--teal-line);border-radius:9px;padding:7px 11px;
+  font-size:12.5px;display:flex;gap:8px;align-items:center;}
+.uchip .ud{font-weight:700;color:var(--teal-dark);font-size:11px;}
+.uchip .ut{color:var(--ink);}
+.uchip.duenow{border-color:var(--coral);background:var(--coral-soft);}
+
+/* ---------- Section head outside cards ---------- */
+.viewtitle{font-family:'Montserrat';font-size:20px;font-weight:800;margin:0 0 4px;letter-spacing:-.3px;}
+.viewsub{font-size:13.5px;color:var(--ink-soft);margin:0 0 18px;}
+
+.hidden{display:none !important;}
+
+/* ---------- Toast ---------- */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:#fff;padding:12px 20px;border-radius:11px;font-size:13.5px;font-weight:500;
+  box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90%;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#toast b{color:#7FE0D4;}
+
+.footnote{text-align:center;font-size:11.5px;color:#B5AC9D;margin-top:30px;line-height:1.6;}
+
+@media (max-width:680px){
+  .sched-grid{grid-template-columns:1fr;}
+  .board{grid-template-columns:1fr;}
+  .daytab{padding:10px 4px;}
+  .dname{font-size:12px;}
+  .mainnav button{font-size:12px;}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   K1ds Count Therapy — Daily Planner
+   Single-file, self-baking, ADHD-friendly task tool
+   ========================================================= */
+
+const STORAGE_KEY = 'kct-planner-v1';
+const DAYS = ['mon','tue','wed','thu','fri'];
+const DAY_NAMES = {mon:'Monday',tue:'Tuesday',wed:'Wednesday',thu:'Thursday',fri:'Friday'};
+const DAY_SHORT = {mon:'Mon',tue:'Tue',wed:'Wed',thu:'Thu',fri:'Fri'};
+const WEEK_IDS = ['last','this','next'];
+const WEEK_LABEL = {last:'Last Week',this:'This Week',next:'Next Week'};
+
+/* ---------- date helpers ---------- */
+function startOfWeek(d){ // Monday
+  const x = new Date(d); const day = x.getDay(); const diff = (day===0?-6:1-day);
+  x.setDate(x.getDate()+diff); x.setHours(0,0,0,0); return x;
+}
+function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function isoDate(d){ const x=new Date(d); x.setHours(0,0,0,0);
+  return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
+function todayKey(){ const g=new Date().getDay(); return (g>=1&&g<=5)?DAYS[g-1]:'mon'; }
+function isFriday(){ return new Date().getDay()===5; }
+function fmtMonthDay(d){ return d.toLocaleDateString('en-US',{month:'short',day:'numeric'}); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function timeNow(){ return new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); }
+
+/* ---------- state ---------- */
+let state = null;
+
+function emptyDay(){ return {must:[],waiting:[],done:[]}; }
+function emptyWeek(){ const w={days:{}}; DAYS.forEach(d=>w.days[d]=emptyDay()); return w; }
+function defaultState(){
+  const mon = startOfWeek(new Date());
+  return {
+    version:1,
+    savedAt:Date.now(),
+    view:'planner',
+    week:'this',
+    day:todayKey(),
+    boardMode:false,
+    mustCap:5,
+    thisWeekStart:isoDate(mon),
+    weeks:{last:emptyWeek(),this:emptyWeek(),next:emptyWeek()},
+    brainDump:[],
+    scheduled:[],
+    history:[]
+  };
+}
+
+/* ---------- load / persist ---------- */
+function readBaked(){
+  try{
+    const raw = document.getElementById('appData').textContent.trim();
+    const o = JSON.parse(raw);
+    if(o && !o.empty && o.version) return o;
+  }catch(e){}
+  return null;
+}
+function readLocal(){
+  try{ const raw = localStorage.getItem(STORAGE_KEY); if(raw){const o=JSON.parse(raw); if(o&&o.version) return o;} }catch(e){}
+  return null;
+}
+function loadState(){
+  const baked = readBaked();
+  const local = readLocal();
+  if(local && baked){ state = (local.savedAt||0) >= (baked.savedAt||0) ? local : baked; }
+  else state = local || baked || defaultState();
+  // migrate / ensure shape
+  const def = defaultState();
+  state = Object.assign({}, def, state);
+  WEEK_IDS.forEach(w=>{ if(!state.weeks[w]) state.weeks[w]=emptyWeek();
+    DAYS.forEach(d=>{ if(!state.weeks[w].days[d]) state.weeks[w].days[d]=emptyDay();
+      ['must','waiting','done'].forEach(s=>{ if(!Array.isArray(state.weeks[w].days[d][s])) state.weeks[w].days[d][s]=[]; }); }); });
+  if(!Array.isArray(state.brainDump)) state.brainDump=[];
+  if(!Array.isArray(state.scheduled)) state.scheduled=[];
+  if(!Array.isArray(state.history)) state.history=[];
+}
+function persist(){
+  state.savedAt = Date.now();
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+function commit(){ persist(); render(); }
+
+/* ---------- scheduled auto-injection ---------- */
+function runScheduled(){
+  const today = isoDate(new Date());
+  const tk = todayKey();
+  let injected = 0;
+  state.scheduled.forEach(s=>{
+    if(!s.done && s.date <= today){
+      const sec = (s.section==='waiting')?'waiting':'must';
+      const target = state.weeks['this'].days[tk];
+      target[sec].push({id:uid(),text:s.text,createdAt:Date.now(),fromSchedule:true});
+      s.done=true; s.injectedOn=today; injected++;
+    }
+  });
+  if(injected){ persist(); }
+  return injected;
+}
+
+/* ---------- task ops ---------- */
+function getDay(){ return state.weeks[state.week].days[state.day]; }
+
+function addTask(weekId,dayKey,section,text){
+  text=(text||'').trim(); if(!text) return false;
+  const day = state.weeks[weekId].days[dayKey];
+  day[section].push({id:uid(),text,createdAt:Date.now()});
+  commit(); return true;
+}
+function completeTask(section,id){
+  const day=getDay();
+  const i=day[section].findIndex(t=>t.id===id); if(i<0) return;
+  const t=day[section].splice(i,1)[0];
+  t.doneAt=Date.now(); t.doneTime=timeNow(); t.from=section;
+  day.done.push(t); commit();
+}
+function uncompleteTask(id){
+  const day=getDay();
+  const i=day.done.findIndex(t=>t.id===id); if(i<0) return;
+  const t=day.done.splice(i,1)[0];
+  const back=(t.from==='waiting')?'waiting':'must';
+  delete t.doneAt; delete t.doneTime;
+  day[back].push(t); commit();
+}
+function deleteTask(section,id){
+  const day=getDay(); const i=day[section].findIndex(t=>t.id===id);
+  if(i>=0){ day[section].splice(i,1); commit(); }
+}
+function nextBusiness(weekId,dayKey){
+  const di=DAYS.indexOf(dayKey);
+  if(di<DAYS.length-1) return {week:weekId,day:DAYS[di+1]};
+  // Friday -> Monday next week bucket
+  if(weekId==='last') return {week:'this',day:'mon'};
+  if(weekId==='this') return {week:'next',day:'mon'};
+  return null; // next-week Friday: no further bucket
+}
+function deferTask(section,id){
+  const dest=nextBusiness(state.week,state.day);
+  if(!dest){ toast('No further week available to defer into. Start a New Week.'); return; }
+  const day=getDay(); const i=day[section].findIndex(t=>t.id===id); if(i<0) return;
+  const t=day[section].splice(i,1)[0];
+  const destDay=state.weeks[dest.week].days[dest.day];
+  destDay[section].push({id:uid(),text:t.text,createdAt:Date.now()});
+  commit();
+  toast('Deferred to '+DAY_NAMES[dest.day]+(dest.week!==state.week?' ('+WEEK_LABEL[dest.week]+')':''));
+}
+function copyIncomplete(){
+  const dest=nextBusiness(state.week,state.day);
+  if(!dest){ toast('No next business day available. Start a New Week.'); return; }
+  const day=getDay(); const destDay=state.weeks[dest.week].days[dest.day];
+  let n=0;
+  ['must','waiting'].forEach(sec=>{
+    day[sec].forEach(t=>{
+      destDay[sec].push({id:uid(),text:t.text,createdAt:Date.now()}); n++;
+    });
+  });
+  commit();
+  toast(n? 'Copied '+n+' task'+(n>1?'s':'')+' to '+DAY_NAMES[dest.day] : 'Nothing incomplete to copy.');
+}
+
+/* ---------- brain dump ---------- */
+function addBrain(text){ text=(text||'').trim(); if(!text) return; state.brainDump.unshift({id:uid(),text}); commit(); }
+function delBrain(id){ const i=state.brainDump.findIndex(b=>b.id===id); if(i>=0){state.brainDump.splice(i,1); commit();} }
+function routeBrain(id,weekId,dayKey,section){
+  const i=state.brainDump.findIndex(b=>b.id===id); if(i<0) return;
+  const b=state.brainDump[i];
+  const day=state.weeks[weekId].days[dayKey];
+  day[section].push({id:uid(),text:b.text,createdAt:Date.now()});
+  state.brainDump.splice(i,1);
+  commit();
+  toast('Routed to '+DAY_NAMES[dayKey]+' · '+(section==='must'?'Must Do':section==='waiting'?'Waiting On':'Done'));
+}
+
+/* ---------- scheduled ---------- */
+function addScheduled(text,date,section){
+  text=(text||'').trim(); if(!text||!date){ toast('Add a task and a date first.'); return; }
+  state.scheduled.push({id:uid(),text,date,section:section||'must',done:false});
+  state.scheduled.sort((a,b)=>a.date.localeCompare(b.date));
+  commit(); toast('Scheduled for '+new Date(date+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}));
+}
+function delScheduled(id){ const i=state.scheduled.findIndex(s=>s.id===id); if(i>=0){state.scheduled.splice(i,1); commit();} }
+
+/* ---------- new week ---------- */
+function newWeek(){
+  if(!confirm('Start a new week?\n\nThis archives the current "This Week" into History, then clears it for a fresh start. Last Week and Next Week are kept.')) return;
+  const archive={ archivedAt:Date.now(), weekStart:state.thisWeekStart, label:'Week of '+new Date(state.thisWeekStart+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}), days:JSON.parse(JSON.stringify(state.weeks['this'].days)) };
+  state.history.unshift(archive);
+  state.weeks['this']=emptyWeek();
+  state.thisWeekStart=isoDate(startOfWeek(new Date()));
+  state.day=todayKey(); state.week='this';
+  commit(); toast('New week started. Previous week saved to History.');
+}
+
+/* ---------- self-baking save ---------- */
+function buildFileHTML(){
+  document.getElementById('appData').textContent = JSON.stringify(state).replace(/</g,'\\u003c');
+  const app=document.getElementById('app'); const live=app.innerHTML; app.innerHTML='';
+  const out='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+  app.innerHTML=live;
+  return out;
+}
+function saveFile(){
+  const html=buildFileHTML();
+  const name='KCT-Planner-'+isoDate(new Date())+'.html';
+  const blob=new Blob([html],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  toast('Saved <b>'+name+'</b> — data is baked into the file.');
+}
+function importFile(){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='.html,text/html';
+  inp.onchange=()=>{
+    const f=inp.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const doc=new DOMParser().parseFromString(r.result,'text/html');
+        const el=doc.getElementById('appData');
+        const o=JSON.parse(el.textContent.trim());
+        if(!o||!o.version) throw new Error('no data');
+        state=o; loadState2(o); persist(); render();
+        toast('Imported planner from <b>'+f.name+'</b>');
+      }catch(e){ toast('Could not read that file — is it a saved KCT Planner?'); }
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+}
+function loadState2(o){ // re-validate imported shape using the same logic
+  const def=defaultState(); state=Object.assign({},def,o);
+  WEEK_IDS.forEach(w=>{ if(!state.weeks[w]) state.weeks[w]=emptyWeek();
+    DAYS.forEach(d=>{ if(!state.weeks[w].days[d]) state.weeks[w].days[d]=emptyDay(); }); });
+  if(!Array.isArray(state.brainDump)) state.brainDump=[];
+  if(!Array.isArray(state.scheduled)) state.scheduled=[];
+  if(!Array.isArray(state.history)) state.history=[];
+}
+
+/* ---------- toast ---------- */
+let toastT=null;
+function toast(msg){ const el=document.getElementById('toast'); el.innerHTML=msg; el.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),2600); }
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function dayHasContent(weekId,dayKey){
+  const d=state.weeks[weekId].days[dayKey];
+  return d.must.length||d.waiting.length||d.done.length;
+}
+function weekStartDate(weekId){
+  const base=startOfWeek(new Date(state.thisWeekStart+'T00:00'));
+  if(weekId==='last') return addDays(base,-7);
+  if(weekId==='next') return addDays(base,7);
+  return base;
+}
+
+function render(){
+  const app=document.getElementById('app');
+  let h='';
+
+  const bd=state.brainDump.length;
+  const upcomingCount=state.scheduled.filter(s=>!s.done).length;
+
+  /* Site nav (logo · view links · primary action) */
+  h+='<header class="sitenav"><div class="sn-inner">'
+   +'<div class="brand"><div class="brand-mark"><span>K</span></div>'
+   +'<div class="brand-text"><h1>K1ds Count Therapy</h1><p>SERVE Together</p></div></div>'
+   +'<nav class="sn-links">'
+   +snLink('planner','Planner','')
+   +snLink('brain','Brain Dump', bd?'<span class="pill">'+bd+'</span>':'')
+   +snLink('scheduled','Scheduled', upcomingCount?'<span class="pill">'+upcomingCount+'</span>':'')
+   +'</nav>'
+   +'<div class="sn-actions"><button class="btn btn-primary" onclick="saveFile()">💾 Save File</button></div>'
+   +'</div></header>';
+
+  /* Hero with gradient-blob backdrop */
+  const todayStr=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  h+='<section class="hero"><div class="blob blob-a"></div><div class="blob blob-b"></div>'
+   +'<div class="hero-inner">'
+   +'<div class="badge">✨ <span>A calmer way to run your day</span> <a onclick="setView(\'scheduled\')">See what\'s scheduled &rarr;</a></div>'
+   +'<h1 class="hero-h1">Make <span class="accent">today</span> count.</h1>'
+   +'<p class="hero-sub">A focused, low-overwhelm daily planner for the K1ds Count Therapy team. '+todayStr+'.</p>'
+   +'<div class="hero-cta">'
+   +'<button class="btn btn-primary big" onclick="goToday()">Go to today\'s plan</button>'
+   +'<button class="btn big" onclick="importFile()">↑ Import</button>'
+   +'<button class="btn btn-warn big" onclick="newWeek()">＋ New Week</button>'
+   +'</div></div></section>';
+
+  /* Friday banner */
+  if(isFriday()){
+    h+='<div class="friday">🗓️ <span><b>It\'s Friday.</b> Wrap up the week — click Save File to bake your data into a file you can keep.</span>'
+     +'<button class="btn btn-warn" onclick="saveFile()">💾 Save now</button></div>';
+  }
+
+  h+='<div id="tool">';
+  if(state.view==='planner') h+=renderPlanner();
+  else if(state.view==='brain') h+=renderBrain();
+  else if(state.view==='scheduled') h+=renderScheduled();
+  h+='</div>';
+
+  h+='<div class="footnote">Data saves automatically in this browser. Click <b>💾 Save File</b> to keep a permanent copy you can re-open anywhere.<br>K1ds Count Therapy · Built for focused, low-overwhelm planning.</div>';
+
+  app.innerHTML=h;
+
+  // focus the input that was active, if any
+  if(window._focusId){ const f=document.getElementById(window._focusId); if(f){f.focus();} window._focusId=null; }
+}
+
+function navBtn(view,label,extra){
+  return '<button class="'+(state.view===view?'active':'')+'" onclick="setView(\''+view+'\')">'+label+(extra||'')+'</button>';
+}
+function snLink(view,label,extra){
+  return '<button class="'+(state.view===view?'active':'')+'" onclick="setView(\''+view+'\')">'+label+(extra||'')+'</button>';
+}
+function goToday(){
+  state.view='planner'; state.week='this'; state.day=todayKey(); state.boardMode=false;
+  persist(); render();
+  const t=document.getElementById('tool'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function setView(v){ state.view=v; persist(); render(); }
+function setWeek(w){ state.week=w; persist(); render(); }
+function setDay(d){ state.day=d; persist(); render(); }
+function toggleBoard(b){ state.boardMode=b; persist(); render(); }
+
+/* ---------- PLANNER ---------- */
+function renderPlanner(){
+  let h='';
+  const ws=weekStartDate(state.week);
+  const we=addDays(ws,4);
+
+  /* week segmented + view toggle */
+  h+='<div class="weekrow"><div class="seg">';
+  WEEK_IDS.forEach(w=>{ h+='<button class="'+(state.week===w?'active':'')+'" onclick="setWeek(\''+w+'\')">'+WEEK_LABEL[w]+'</button>'; });
+  h+='</div>';
+  h+='<div class="viewtoggle">'
+   +'<button class="btn '+(!state.boardMode?'btn-primary':'')+'" onclick="toggleBoard(false)">Day</button>'
+   +'<button class="btn '+(state.boardMode?'btn-primary':'')+'" onclick="toggleBoard(true)">Week board</button>'
+   +'</div></div>';
+  h+='<div class="weeklabel" style="margin:-6px 0 14px"><b>'+WEEK_LABEL[state.week]+'</b> · '+fmtMonthDay(ws)+' – '+fmtMonthDay(we)+', '+we.getFullYear()+'</div>';
+
+  /* upcoming scheduled strip */
+  h+=renderUpcoming();
+
+  /* day tabs */
+  const tk=todayKey(); const isThis=(state.week==='this');
+  h+='<div class="daytabs">';
+  DAYS.forEach((d,i)=>{
+    const date=addDays(ws,i);
+    const active=state.day===d;
+    const isToday=isThis && d===tk;
+    h+='<div class="daytab'+(active?' active':'')+(isToday?' today':'')+'" onclick="setDay(\''+d+'\')">'
+     +(dayHasContent(state.week,d)?'<span class="dot"></span>':'')
+     +'<span class="dname">'+DAY_SHORT[d]+'</span>'
+     +'<span class="dnum">'+fmtMonthDay(date)+'</span>'
+     +(isToday?'<span class="todaytag">Today</span>':'')
+     +'</div>';
+  });
+  h+='</div>';
+
+  if(state.boardMode) h+=renderBoard(ws,tk,isThis);
+  else h+=renderDaySections(tk,isThis);
+
+  return h;
+}
+
+function renderUpcoming(){
+  const today=isoDate(new Date());
+  const horizon=isoDate(addDays(new Date(),4)); // next 5 days incl today
+  const items=state.scheduled.filter(s=>!s.done && s.date<=horizon)
+    .sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
+  if(!items.length) return '';
+  let h='<div class="upcoming"><div class="uh">⏳ Coming up · next 5 days</div><div class="uchips">';
+  items.forEach(s=>{
+    const dd=new Date(s.date+'T00:00');
+    const lbl = s.date<=today?'Due today':s.date===isoDate(addDays(new Date(),1))?'Tomorrow':dd.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+    h+='<div class="uchip'+(s.date<=today?' duenow':'')+'"><span class="ud">'+lbl+'</span><span class="ut">'+esc(s.text)+'</span></div>';
+  });
+  h+='</div></div>';
+  return h;
+}
+
+function renderDaySections(tk,isThis){
+  const day=getDay();
+  const isToday=isThis && state.day===tk;
+  const heading=isToday?'Today · '+DAY_NAMES[state.day]:DAY_NAMES[state.day];
+  let h='<div class="sections">';
+
+  /* Must Do */
+  h+='<div class="card"><div class="card-head"><div class="ic must">🎯</div>'
+   +'<div><h3>Must Do '+(isToday?'Today':'')+'</h3><div class="sub">Your non-negotiables for the day</div></div>'
+   +(day.must.length?'<div class="cap">'+day.must.length+' task'+(day.must.length>1?'s':'')+'</div>':'')+'</div><div class="card-body">';
+  h+=addRow('must',false,'Add a must-do…');
+  h+=taskList(day.must,'must',isToday);
+  h+=sectionFoot();
+  h+='</div></div>';
+
+  /* Waiting On */
+  h+='<div class="card"><div class="card-head"><div class="ic wait">⏸️</div>'
+   +'<div><h3>Waiting On</h3><div class="sub">Blocked or pending someone else</div></div></div><div class="card-body">';
+  h+=addRow('waiting',false,'Waiting on… (e.g. callback from BCBA)');
+  h+=taskList(day.waiting,'waiting',isToday);
+  h+='</div></div>';
+
+  /* Done */
+  h+='<div class="card"><div class="card-head"><div class="ic done">✅</div>'
+   +'<div><h3>Done '+(isToday?'Today':'')+'</h3><div class="sub">Auto-fills when you check things off</div></div>'
+   +(day.done.length?'<div class="cap" style="background:var(--green-soft);color:#2C7A52">'+day.done.length+' done</div>':'')+'</div><div class="card-body">';
+  h+=doneList(day.done);
+  h+='</div></div>';
+
+  h+='</div>';
+  return h;
+}
+
+function addRow(section,disabled,ph){
+  const id='in-'+section;
+  return '<div class="addrow"><input id="'+id+'" placeholder="'+ph+'" '+(disabled?'disabled':'')
+   +' onkeydown="if(event.key===\'Enter\'){addFromInput(\''+section+'\')}">'
+   +'<button class="btn btn-primary add" '+(disabled?'disabled':'')+' onclick="addFromInput(\''+section+'\')">+</button></div>';
+}
+function addFromInput(section){
+  const el=document.getElementById('in-'+section); if(!el) return;
+  const v=el.value; if(addTask(state.week,state.day,section,v)){ window._focusId='in-'+section; }
+}
+
+function taskList(arr,section,isToday){
+  if(!arr.length) return '<div class="empty">Nothing here yet.</div>';
+  let h='';
+  arr.forEach(t=>{
+    h+='<div class="task">'
+     +'<div class="check" title="Mark done" onclick="completeTask(\''+section+'\',\''+t.id+'\')"></div>'
+     +'<div class="txt">'+esc(t.text)+(t.fromSchedule?' <span class="tag must" style="vertical-align:middle">scheduled</span>':'')+'</div>'
+     +'<button class="rowbtn" title="Defer to next business day" onclick="deferTask(\''+section+'\',\''+t.id+'\')">↪</button>'
+     +'<button class="rowbtn del" title="Delete" onclick="deleteTask(\''+section+'\',\''+t.id+'\')">×</button>'
+     +'</div>';
+  });
+  return h;
+}
+function doneList(arr){
+  if(!arr.length) return '<div class="empty">Check off a task above and it lands here. 🎉</div>';
+  let h='';
+  arr.slice().reverse().forEach(t=>{
+    h+='<div class="task is-done">'
+     +'<div class="check on" title="Move back" onclick="uncompleteTask(\''+t.id+'\')">✓</div>'
+     +'<div class="txt">'+esc(t.text)+'</div>'
+     +(t.doneTime?'<div class="when">'+t.doneTime+'</div>':'')
+     +'<button class="rowbtn del" title="Delete" onclick="deleteDone(\''+t.id+'\')">×</button>'
+     +'</div>';
+  });
+  return h;
+}
+function deleteDone(id){ const day=getDay(); const i=day.done.findIndex(t=>t.id===id); if(i>=0){day.done.splice(i,1); commit();} }
+
+function sectionFoot(){
+  return '<div class="sectionfoot"><button class="btn btn-ghost" onclick="copyIncomplete()">⧉ Copy incomplete to next business day</button></div>';
+}
+
+/* ---------- WEEK BOARD ---------- */
+function renderBoard(ws,tk,isThis){
+  let h='<div class="board">';
+  DAYS.forEach((d,i)=>{
+    const day=state.weeks[state.week].days[d];
+    const isToday=isThis && d===tk;
+    h+='<div class="bcol'+(isToday?' today':'')+'"><h4>'+DAY_SHORT[d]+'<small>'+fmtMonthDay(addDays(ws,i))+'</small></h4><div class="bg">';
+    h+=boardSec('Must',day.must,false);
+    h+=boardSec('Waiting',day.waiting,false);
+    h+=boardSec('Done',day.done,true);
+    h+='</div></div>';
+  });
+  h+='</div>';
+  return h;
+}
+function boardSec(label,arr,done){
+  let h='<div class="bsec"><div class="lbl">'+label+'</div>';
+  if(!arr.length) h+='<div class="bnone">—</div>';
+  else arr.forEach(t=>{ h+='<div class="bitem'+(done?' done':'')+'">'+esc(t.text)+'</div>'; });
+  h+='</div>';
+  return h;
+}
+
+/* ---------- BRAIN DUMP ---------- */
+function renderBrain(){
+  let h='<h2 class="viewtitle">🧠 Brain Dump</h2><p class="viewsub">Get it out of your head first. Sort it later — route any thought to a day & section in one click.</p>';
+  h+='<div class="bd-add"><textarea id="bd-input" placeholder="Type anything on your mind… (Enter to capture, Shift+Enter for a new line)" '
+   +'onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();captureBrain()}"></textarea>'
+   +'<button class="btn btn-primary" style="align-self:stretch" onclick="captureBrain()">Capture</button></div>';
+  if(!state.brainDump.length){ h+='<div class="empty" style="padding:30px">Nothing dumped yet — your head must be clear. ✨</div>'; return h; }
+  state.brainDump.forEach(b=>{
+    h+='<div class="bd-item"><div class="bd-top"><div class="t">'+esc(b.text)+'</div>'
+     +'<div class="bd-actions">'
+     +'<button class="btn" onclick="toggleRoute(\''+b.id+'\')">↪ Route</button>'
+     +'<button class="rowbtn del" onclick="delBrain(\''+b.id+'\')" title="Delete">×</button>'
+     +'</div></div>'
+     +'<div class="routebox" id="route-'+b.id+'">'
+       +'<span class="lab">Send to</span>'
+       +'<select id="rw-'+b.id+'">'+WEEK_IDS.map(w=>'<option value="'+w+'"'+(w===state.week?' selected':'')+'>'+WEEK_LABEL[w]+'</option>').join('')+'</select>'
+       +'<select id="rd-'+b.id+'">'+DAYS.map(d=>'<option value="'+d+'"'+(d===state.day?' selected':'')+'>'+DAY_NAMES[d]+'</option>').join('')+'</select>'
+       +'<select id="rs-'+b.id+'"><option value="must">Must Do</option><option value="waiting">Waiting On</option></select>'
+       +'<button class="btn btn-primary" onclick="doRoute(\''+b.id+'\')">Go →</button>'
+     +'</div></div>';
+  });
+  return h;
+}
+function captureBrain(){ const el=document.getElementById('bd-input'); if(el){ addBrain(el.value);} }
+function toggleRoute(id){ const el=document.getElementById('route-'+id); if(el) el.classList.toggle('open'); }
+function doRoute(id){
+  const w=document.getElementById('rw-'+id).value;
+  const d=document.getElementById('rd-'+id).value;
+  const s=document.getElementById('rs-'+id).value;
+  routeBrain(id,w,d,s);
+}
+
+/* ---------- SCHEDULED ---------- */
+function renderScheduled(){
+  const today=isoDate(new Date());
+  let h='<h2 class="viewtitle">⏳ Scheduled Tasks</h2><p class="viewsub">Set it and forget it. On its due date, a task auto-injects into today\'s plan. The next 5 days also show in your Planner sidebar.</p>';
+  h+='<div class="sched-form"><h3>Schedule a future task</h3><div class="sched-grid">'
+   +'<div class="field"><label>Task</label><input id="sc-text" placeholder="e.g. Submit monthly progress reports"></div>'
+   +'<div class="field"><label>Due date</label><input id="sc-date" type="date" min="'+today+'" value="'+today+'"></div>'
+   +'<div class="field"><label>Section</label><select id="sc-sec"><option value="must">Must Do</option><option value="waiting">Waiting On</option></select></div>'
+   +'<div class="field"><button class="btn btn-primary" style="padding:10px 18px" onclick="addSchedFromForm()">Schedule</button></div>'
+   +'</div></div>';
+
+  const pending=state.scheduled.filter(s=>!s.done).sort((a,b)=>a.date.localeCompare(b.date));
+  const injected=state.scheduled.filter(s=>s.done);
+
+  if(pending.length){
+    h+='<h3 class="font-head" style="font-size:14px;margin:18px 0 10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.6px">Upcoming</h3>';
+    pending.forEach(s=>{
+      const dd=new Date(s.date+'T00:00');
+      const dueNow=s.date<=today;
+      h+='<div class="sched-item'+(dueNow?' due':'')+'">'
+       +'<div class="sched-date"><div class="m">'+dd.toLocaleDateString('en-US',{month:'short'})+'</div><div class="d">'+dd.getDate()+'</div></div>'
+       +'<div class="sched-meta"><div class="st">'+esc(s.text)+'</div>'
+       +'<div class="sm"><span class="tag '+(s.section==='waiting'?'wait':'must')+'">'+(s.section==='waiting'?'Waiting On':'Must Do')+'</span> '
+       +(dueNow?'· injects today':'· '+dd.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))+'</div></div>'
+       +'<button class="rowbtn del" onclick="delScheduled(\''+s.id+'\')" title="Remove">×</button>'
+       +'</div>';
+    });
+  } else {
+    h+='<div class="empty" style="padding:26px">No upcoming scheduled tasks. Add one above. ⤴</div>';
+  }
+
+  if(injected.length){
+    h+='<h3 class="font-head" style="font-size:14px;margin:22px 0 10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.6px">Already injected</h3>';
+    injected.slice().reverse().slice(0,12).forEach(s=>{
+      h+='<div class="sched-item" style="opacity:.6">'
+       +'<div class="sched-date" style="background:var(--green-soft)"><div class="m" style="color:#2C7A52">added</div><div class="d" style="font-size:13px;padding-top:3px">✓</div></div>'
+       +'<div class="sched-meta"><div class="st">'+esc(s.text)+'</div><div class="sm">Injected '+(s.injectedOn||s.date)+'</div></div>'
+       +'<button class="rowbtn del" onclick="delScheduled(\''+s.id+'\')" title="Remove">×</button></div>';
+    });
+  }
+  return h;
+}
+function addSchedFromForm(){
+  addScheduled(document.getElementById('sc-text').value, document.getElementById('sc-date').value, document.getElementById('sc-sec').value);
+}
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+loadState();
+const injectedNow=runScheduled();
+render();
+if(injectedNow) toast(injectedNow+' scheduled task'+(injectedNow>1?'s':'')+' added to today.');
+</script>
+</body>
+</html>
